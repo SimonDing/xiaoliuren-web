@@ -41,6 +41,7 @@
     setInterval(tickClock, 1000);
 
     $('#btn-refresh').addEventListener('click', () => runCast(new Date()));
+    $('#btn-copy-result').addEventListener('click', copyResult);
     $('#btn-bazi').addEventListener('click', onBaziSubmit);
     $('#btn-clear-bazi').addEventListener('click', clearBazi);
     $('#btn-geo').addEventListener('click', onGeoLocate);
@@ -876,6 +877,93 @@
       el.style.transform = `rotate(${i * 60}deg)`;
       wheel.appendChild(el);
     });
+  }
+
+  function copyResult() {
+    if (!currentCast) return;
+    
+    const p = currentCast.palace;
+    const combo = currentCombo;
+    const aspects = (combo && combo.aspects) || currentCast.aspects;
+    const score = combo ? combo.score : currentCast.score;
+    
+    const text = `【小六壬起课结果】
+
+起课时刻：${$('#live-clock').textContent}
+公历：${$('#meta-solar').textContent}
+农历：${$('#meta-lunar').textContent}
+时辰：${$('#meta-shichen').textContent}
+
+═══ 课象 ═══
+宫位：${p.name}
+吉凶：${p.nature}
+五行方位：${p.wuxing} / ${p.direction} / ${p.color}
+起课路径：${$('#meta-path').textContent}
+
+诗曰：
+${p.poem}
+
+时运指数：${score}
+
+提示：
+${$('#tip').textContent.replace(' 若仍没把握，可在下方「手相辅助」勾选掌纹做交叉验证。', '')}
+
+═══ 全方面断语 ═══
+【总体】${aspects.overall}
+【事业】${aspects.career}
+【财运】${aspects.wealth}
+【感情】${aspects.love}
+【健康】${aspects.health}
+【出行】${aspects.travel}
+【人际】${aspects.social}
+【学业】${aspects.study}
+
+【宜】${aspects.suit}
+【忌】${aspects.avoid}
+
+——来自「术数应用」`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showCopyToast();
+      }).catch(() => {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      showCopyToast();
+    } catch (err) {
+      alert('复制失败，请手动复制');
+    }
+    document.body.removeChild(textarea);
+  }
+
+  function showCopyToast() {
+    let toast = $('#copy-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'copy-toast';
+      toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.3s';
+      toast.textContent = '已复制';
+      document.body.appendChild(toast);
+    }
+    
+    toast.style.opacity = '1';
+    setTimeout(() => {
+      toast.style.opacity = '0';
+    }, 2000);
   }
 
   function runCast(date) {
