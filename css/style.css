@@ -1751,3 +1751,50 @@ button.ghost:hover {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
   50% { transform: translate3d(2%, -1%, 0) scale(1.05); opacity: 0.55; }
 }
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.history-item {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.history-item:hover {
+  background: var(--surface);
+  border-color: var(--gold-dim);
+  transform: translateX(4px);
+}
+
+.history-time {
+  font-size: 0.8rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+
+.history-palace {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.3rem;
+}
+
+.history-palace.is-吉 { color: var(--ok); }
+.history-palace.is-大吉 { color: var(--gold); }
+.history-palace.is-凶 { color: var(--danger); }
+.history-palace.is-平 { color: var(--paper); }
+
+.history-meta {
+  font-size: 0.85rem;
+  color: var(--paper-dim);
+  line-height: 1.6;
+}

@@ -36,6 +36,7 @@
 
   function init() {
     buildWheelLabels();
+    loadHistory();
     runCast(new Date());
     tickClock();
     setInterval(tickClock, 1000);
@@ -878,6 +879,74 @@
     });
   }
 
+  function saveToHistory(cast) {
+    try {
+      const history = getHistory();
+      const record = {
+        time: new Date().toISOString(),
+        palace: cast.palace.name,
+        nature: cast.palace.nature,
+        wuxing: cast.palace.wuxing,
+        direction: cast.palace.direction,
+        solar: cast.solar,
+        score: cast.score
+      };
+      history.unshift(record);
+      if (history.length > 5) {
+        history.length = 5;
+      }
+      localStorage.setItem('xiaoliuren_history', JSON.stringify(history));
+      renderHistory();
+    } catch (e) {
+      console.error('保存历史失败:', e);
+    }
+  }
+
+  function getHistory() {
+    try {
+      const raw = localStorage.getItem('xiaoliuren_history');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function loadHistory() {
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = getHistory();
+    const panel = $('#history-panel');
+    const list = $('#history-list');
+    
+    if (!panel || !list) return;
+    
+    if (history.length === 0) {
+      panel.style.display = 'none';
+      return;
+    }
+    
+    panel.style.display = 'block';
+    list.innerHTML = '';
+    
+    history.forEach((record) => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      
+      const time = new Date(record.time);
+      const timeStr = `${time.getFullYear()}/${(time.getMonth() + 1).toString().padStart(2, '0')}/${time.getDate().toString().padStart(2, '0')} ${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}:${time.getSeconds().toString().padStart(2, '0')}`;
+      
+      item.innerHTML = `
+        <div class="history-time">${escapeHtml(timeStr)}</div>
+        <div class="history-palace is-${escapeHtml(record.nature)}">${escapeHtml(record.palace)}</div>
+        <div class="history-meta">${escapeHtml(record.nature)} · ${escapeHtml(record.wuxing)} · ${escapeHtml(record.direction)} · 时运指数 ${record.score}</div>
+      `;
+      
+      list.appendChild(item);
+    });
+  }
+
   function runCast(date) {
     lastDate = date;
     currentCast = XiaoLiuRen.castFromDate(date);
@@ -890,6 +959,7 @@
     }
     currentFate = FateChange.synthesize(date, currentCast, currentBazi, currentTakashima);
     renderFate(currentFate);
+    saveToHistory(currentCast);
   }
 
   function renderCast(cast, combo) {
