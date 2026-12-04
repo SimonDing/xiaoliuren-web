@@ -1751,3 +1751,68 @@ button.ghost:hover {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
   50% { transform: translate3d(2%, -1%, 0) scale(1.05); opacity: 0.55; }
 }
+
+/* 历史记录样式 */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.history-item {
+  background: rgba(61, 139, 196, 0.12);
+  border: 1px solid rgba(245, 248, 252, 0.08);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  background: rgba(61, 139, 196, 0.22);
+  border-color: rgba(212, 175, 55, 0.3);
+  transform: translateX(3px);
+}
+
+.history-time {
+  font-size: 0.8rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+}
+
+.history-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.history-palace {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.history-meta {
+  font-size: 0.85rem;
+  color: var(--paper-dim);
+  line-height: 1.5;
+}
+
+.history-score {
+  font-size: 0.9rem;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+#history-panel .history-list:empty::before {
+  content: "暂无历史记录。首次起课后，此处将显示最近 5 次课象。";
+  display: block;
+  text-align: center;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+  padding: 1.5rem;
+  opacity: 0.7;
+}
