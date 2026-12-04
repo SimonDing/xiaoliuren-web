@@ -36,13 +36,11 @@
 
   function init() {
     buildWheelLabels();
-    loadHistory();
     runCast(new Date());
     tickClock();
     setInterval(tickClock, 1000);
 
     $('#btn-refresh').addEventListener('click', () => runCast(new Date()));
-    $('#btn-clear-history').addEventListener('click', onClearHistory);
     $('#btn-bazi').addEventListener('click', onBaziSubmit);
     $('#btn-clear-bazi').addEventListener('click', clearBazi);
     $('#btn-geo').addEventListener('click', onGeoLocate);
@@ -880,100 +878,11 @@
     });
   }
 
-  function loadHistory() {
-    try {
-      const raw = localStorage.getItem('xiaoliuren_history');
-      const history = raw ? JSON.parse(raw) : [];
-      renderHistory(history);
-    } catch (e) {
-      console.error('加载历史失败:', e);
-      renderHistory([]);
-    }
-  }
-
-  function saveToHistory(cast) {
-    try {
-      const raw = localStorage.getItem('xiaoliuren_history');
-      let history = raw ? JSON.parse(raw) : [];
-      
-      const record = {
-        time: new Date().toISOString(),
-        palace: cast.palace.name,
-        nature: cast.palace.nature,
-        wuxing: cast.palace.wuxing,
-        direction: cast.palace.direction,
-        score: cast.score,
-        solar: cast.solar
-      };
-      
-      history.unshift(record);
-      if (history.length > 5) {
-        history = history.slice(0, 5);
-      }
-      
-      localStorage.setItem('xiaoliuren_history', JSON.stringify(history));
-      renderHistory(history);
-    } catch (e) {
-      console.error('保存历史失败:', e);
-    }
-  }
-
-  function renderHistory(history) {
-    const list = $('#history-list');
-    const clearRow = $('#history-clear-row');
-    
-    if (!list) return;
-    
-    list.innerHTML = '';
-    
-    if (!history || history.length === 0) {
-      clearRow.style.display = 'none';
-      return;
-    }
-    
-    clearRow.style.display = 'flex';
-    
-    history.forEach((record, index) => {
-      const item = document.createElement('div');
-      item.className = 'history-item';
-      
-      const time = new Date(record.time);
-      const timeStr = `${time.getMonth() + 1}月${time.getDate()}日 ${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`;
-      
-      item.innerHTML = `
-        <div class="history-time">${escapeHtml(timeStr)}</div>
-        <div class="history-content">
-          <div>
-            <div class="history-palace">${escapeHtml(record.palace)}</div>
-            <div class="history-meta">${escapeHtml(record.nature)} · ${escapeHtml(record.wuxing)} · ${escapeHtml(record.direction)}</div>
-          </div>
-          <div class="history-score">指数 ${record.score}</div>
-        </div>
-      `;
-      
-      list.appendChild(item);
-    });
-  }
-
-  function onClearHistory() {
-    if (!confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
-      return;
-    }
-    
-    try {
-      localStorage.removeItem('xiaoliuren_history');
-      renderHistory([]);
-    } catch (e) {
-      alert('清空历史失败：' + (e.message || String(e)));
-    }
-  }
-
   function runCast(date) {
     lastDate = date;
     currentCast = XiaoLiuRen.castFromDate(date);
     currentTakashima = Takashima.castFromDate(date);
     currentCombo = Takashima.combineWithLiuRen(currentTakashima, currentCast);
-    saveToHistory(currentCast);
     renderCast(currentCast, currentCombo);
     renderTakashima(currentTakashima, currentCombo);
     if (currentBazi) {
