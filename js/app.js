@@ -878,18 +878,41 @@
     });
   }
 
-  function runCast(date) {
-    lastDate = date;
-    currentCast = XiaoLiuRen.castFromDate(date);
-    currentTakashima = Takashima.castFromDate(date);
-    currentCombo = Takashima.combineWithLiuRen(currentTakashima, currentCast);
-    renderCast(currentCast, currentCombo);
-    renderTakashima(currentTakashima, currentCombo);
-    if (currentBazi) {
-      renderRefine(XiaoLiuRen.refineWithBazi(currentCast, currentBazi));
+  function showCastStatus(type, text) {
+    const statusEl = $('#cast-status');
+    const textEl = $('#cast-status-text');
+    if (!statusEl || !textEl) return;
+    statusEl.className = 'cast-status ' + type;
+    textEl.textContent = text;
+    statusEl.classList.remove('hidden');
+  }
+
+  function hideCastStatus() {
+    const statusEl = $('#cast-status');
+    if (statusEl) {
+      statusEl.classList.add('hidden');
     }
-    currentFate = FateChange.synthesize(date, currentCast, currentBazi, currentTakashima);
-    renderFate(currentFate);
+  }
+
+  function runCast(date) {
+    showCastStatus('loading', '正在起课…');
+    try {
+      lastDate = date;
+      currentCast = XiaoLiuRen.castFromDate(date);
+      currentTakashima = Takashima.castFromDate(date);
+      currentCombo = Takashima.combineWithLiuRen(currentTakashima, currentCast);
+      renderCast(currentCast, currentCombo);
+      renderTakashima(currentTakashima, currentCombo);
+      if (currentBazi) {
+        renderRefine(XiaoLiuRen.refineWithBazi(currentCast, currentBazi));
+      }
+      currentFate = FateChange.synthesize(date, currentCast, currentBazi, currentTakashima);
+      renderFate(currentFate);
+      hideCastStatus();
+    } catch (err) {
+      showCastStatus('error', '起课出错：' + (err.message || '未知错误'));
+      console.error('起课失败:', err);
+    }
   }
 
   function renderCast(cast, combo) {
