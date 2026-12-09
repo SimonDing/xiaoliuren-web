@@ -879,13 +879,20 @@
     });
   }
 
+  let copyInProgress = false;
+
   function copyResult() {
     if (!currentCast) {
       alert('尚无起课结果');
       return;
     }
+    if (copyInProgress) {
+      return;
+    }
     const c = currentCast;
     const p = c.palace;
+    const aspects = (currentCombo && currentCombo.aspects) || c.aspects;
+    const score = currentCombo ? currentCombo.score : c.score;
     const lines = [
       '【小六壬起课结果】',
       '',
@@ -897,8 +904,8 @@
       `【${p.name}】${p.nature} · ${p.wuxing} · ${p.direction}`,
       p.poem,
       '',
-      `时运指数：${c.score}`,
-      `总体运势：${c.aspects.overall}`
+      `时运指数：${score}`,
+      `总体运势：${aspects.overall}`
     ];
     const text = lines.join('\n');
     if (!navigator.clipboard) {
@@ -906,13 +913,16 @@
       return;
     }
     const btn = $('#btn-copy-result');
-    const originalText = btn.textContent;
+    copyInProgress = true;
+    btn.textContent = '已复制';
     navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = '已复制';
       setTimeout(() => {
-        btn.textContent = originalText;
+        btn.textContent = '复制结果';
+        copyInProgress = false;
       }, 2000);
     }).catch((err) => {
+      btn.textContent = '复制结果';
+      copyInProgress = false;
       alert('复制失败：' + (err.message || String(err)));
     });
   }
