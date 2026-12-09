@@ -914,14 +914,13 @@
     }
     const btn = $('#btn-copy-result');
     copyInProgress = true;
-    btn.textContent = '已复制';
     navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
       setTimeout(() => {
         btn.textContent = '复制结果';
         copyInProgress = false;
       }, 2000);
     }).catch((err) => {
-      btn.textContent = '复制结果';
       copyInProgress = false;
       alert('复制失败：' + (err.message || String(err)));
     });
