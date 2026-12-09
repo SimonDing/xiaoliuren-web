@@ -41,6 +41,7 @@
     setInterval(tickClock, 1000);
 
     $('#btn-refresh').addEventListener('click', () => runCast(new Date()));
+    $('#btn-copy-result').addEventListener('click', copyResult);
     $('#btn-bazi').addEventListener('click', onBaziSubmit);
     $('#btn-clear-bazi').addEventListener('click', clearBazi);
     $('#btn-geo').addEventListener('click', onGeoLocate);
@@ -875,6 +876,53 @@
       el.textContent = p.name;
       el.style.transform = `rotate(${i * 60}deg)`;
       wheel.appendChild(el);
+    });
+  }
+
+  let copyInProgress = false;
+
+  function copyResult() {
+    if (!currentCast) {
+      alert('尚无起课结果');
+      return;
+    }
+    if (copyInProgress) {
+      return;
+    }
+    const c = currentCast;
+    const p = c.palace;
+    const aspects = (currentCombo && currentCombo.aspects) || c.aspects;
+    const score = currentCombo ? currentCombo.score : c.score;
+    const lines = [
+      '【小六壬起课结果】',
+      '',
+      `公历：${c.solar}`,
+      `农历：${c.lunar.year}年${c.lunar.monthCn}${c.lunar.dayCn}${c.lunar.isLeap ? '（闰）' : ''}`,
+      `时辰：${c.shichen.label}（${c.shichen.range}）`,
+      `起课路径：${c.path.monthPalace.name} → ${c.path.dayPalace.name} → ${p.name}`,
+      '',
+      `【${p.name}】${p.nature} · ${p.wuxing} · ${p.direction}`,
+      p.poem,
+      '',
+      `时运指数：${score}`,
+      `总体运势：${aspects.overall}`
+    ];
+    const text = lines.join('\n');
+    if (!navigator.clipboard) {
+      alert('浏览器不支持剪贴板功能');
+      return;
+    }
+    const btn = $('#btn-copy-result');
+    copyInProgress = true;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      setTimeout(() => {
+        btn.textContent = '复制结果';
+        copyInProgress = false;
+      }, 2000);
+    }).catch((err) => {
+      copyInProgress = false;
+      alert('复制失败：' + (err.message || String(err)));
     });
   }
 
