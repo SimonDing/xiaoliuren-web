@@ -137,5 +137,21 @@ def test_parse_chinese_datetime_does_not_leak_fen_suffix():
     assert (when3.hour, when3.minute) == (10, 30)
 
 
+def test_parse_colon_time_does_not_eat_following_fen_char():
+    """冒号时间后紧跟「分析…」时，不得吞掉「分」。"""
+    matter, when = parse_matter_and_time("2024-01-15 10:30分析财运")
+    assert matter == "分析财运"
+    assert when is not None
+    assert (when.hour, when.minute, when.second) == (10, 30, 0)
+
+
+def test_parse_chinese_seconds_suffix():
+    """「0时15分30秒」须解析秒数，且「30秒」不得留在事项里。"""
+    matter, when = parse_matter_and_time("签约可否 2024年6月1日 0时15分30秒")
+    assert matter == "签约可否"
+    assert when is not None
+    assert (when.hour, when.minute, when.second) == (0, 15, 30)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
