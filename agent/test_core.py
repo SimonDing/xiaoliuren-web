@@ -252,5 +252,32 @@ def test_strip_agent_mentions_keeps_following_date():
     assert _TEST_AGENT_NAME not in cleaned_name
 
 
+def test_strip_unknown_runtime_address_glued_to_date():
+    """运行时地址与硬编码不同、且紧贴日期时，仍不得吞掉年份。"""
+    runtime_addr = "agent1qaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert runtime_addr != _TEST_AGENT_ADDR
+    glued = f"@{runtime_addr}2024年6月1日 10:30 问失物"
+    cleaned = strip_agent_mentions(
+        glued,
+        agent_name=_TEST_AGENT_NAME,
+        agent_address=_TEST_AGENT_ADDR,
+        extra_addresses=(runtime_addr,),
+    )
+    assert cleaned.startswith("2024年6月1日")
+    matter, when = parse_matter_and_time(cleaned)
+    assert matter == "问失物"
+    assert when is not None
+    assert (when.month, when.day, when.hour, when.minute) == (6, 1, 10, 30)
+
+    # 即使未传入 extra_addresses，通用模式也应在年份前停下
+    cleaned_generic = strip_agent_mentions(
+        glued,
+        agent_name=_TEST_AGENT_NAME,
+        agent_address=_TEST_AGENT_ADDR,
+    )
+    assert "2024年6月1日" in cleaned_generic
+    assert cleaned_generic.endswith("问失物") or "问失物" in cleaned_generic
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))

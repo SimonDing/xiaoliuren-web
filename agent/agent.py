@@ -58,11 +58,13 @@ async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
         if isinstance(item, TextContent):
             user_text += item.text
 
-    # 去掉 ASI:One 里 @agent 地址或 @显示名，避免吞掉紧邻的日期/问题
+    # 去掉 ASI:One 里 @agent 地址或 @显示名（含运行时地址），避免吞掉紧邻日期
     user_text = strip_agent_mentions(
         user_text,
         agent_name=AGENT_NAME,
         agent_address=AGENT_ADDRESS,
+        extra_names=(ctx.agent.name,),
+        extra_addresses=(ctx.agent.address,),
     )
 
     try:

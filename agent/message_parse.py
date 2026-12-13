@@ -8,8 +8,11 @@ from zoneinfo import ZoneInfo
 
 BEIJING_TZ = ZoneInfo("Asia/Shanghai")
 
-# Fetch agent 地址形如 agent1q…，通常总长约 65；用长度上界 + 非字母数字边界，避免吞掉后续日期。
-_AGENT_ADDR_MENTION = re.compile(r"@agent1[0-9a-z]{20,80}(?![0-9a-z])", re.IGNORECASE)
+# 非贪婪匹配 @agent1…；在年份形态（2024- / 2024年）或非地址字符前停下，避免吞掉紧邻日期。
+_AGENT_ADDR_MENTION = re.compile(
+    r"@agent1[0-9a-z]+?(?=(?:\d{4}[-/年])|[^0-9a-z]|$)",
+    re.IGNORECASE,
+)
 
 
 def strip_agent_mentions(
@@ -17,14 +20,19 @@ def strip_agent_mentions(
     *,
     agent_name: str = "",
     agent_address: str = "",
+    extra_names: tuple[str, ...] = (),
+    extra_addresses: tuple[str, ...] = (),
 ) -> str:
     """去掉 ASI:One 等客户端附带的 @agent 地址 / @显示名，避免污染所问之事。"""
     raw = text or ""
-    if agent_address:
-        raw = re.sub(re.escape("@" + agent_address), "", raw, flags=re.IGNORECASE)
+    addresses = [a for a in (agent_address, *extra_addresses) if a]
+    names = [n for n in (agent_name, *extra_names) if n]
+    # 先精确剥离已知地址/名称（含运行时 ctx.agent.address），再套通用模式
+    for addr in addresses:
+        raw = re.sub(re.escape("@" + addr), "", raw, flags=re.IGNORECASE)
+    for name in names:
+        raw = re.sub(re.escape("@" + name), "", raw, flags=re.IGNORECASE)
     raw = _AGENT_ADDR_MENTION.sub("", raw)
-    if agent_name:
-        raw = re.sub(re.escape("@" + agent_name), "", raw, flags=re.IGNORECASE)
     return raw.strip()
 
 
