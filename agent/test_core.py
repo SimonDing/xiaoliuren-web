@@ -1,0 +1,117 @@
+"""
+对照测试：Python 起课结果须与原始 JS（agent/gen_expected.js 生成）一致。
+
+生成期望值：
+  node agent/gen_expected.js
+
+然后运行：
+  cd agent && pytest -q
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from xiaoliuren_core import cast_xiaoliuren
+
+AGENT_DIR = Path(__file__).resolve().parent
+EXPECTED_PATH = AGENT_DIR / "expected.json"
+GEN_SCRIPT = AGENT_DIR / "gen_expected.js"
+
+
+def _ensure_expected() -> list[dict]:
+    """若不存在 expected.json，则调用 gen_expected.js 生成。"""
+    if not EXPECTED_PATH.exists():
+        subprocess.run(
+            ["node", str(GEN_SCRIPT)],
+            cwd=str(AGENT_DIR.parent),
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    with EXPECTED_PATH.open(encoding="utf-8") as f:
+        data = json.load(f)
+    assert isinstance(data, list) and len(data) >= 5
+    return data
+
+
+@pytest.fixture(scope="module")
+def expected_cases() -> list[dict]:
+    return _ensure_expected()
+
+
+def _cast_from_case(case: dict):
+    inp = case["input"]
+    when = datetime(inp["y"], inp["m"], inp["d"], inp["h"], inp["mi"], 0)
+    return cast_xiaoliuren(case["matter"], when)
+
+
+def test_at_least_five_cases(expected_cases):
+    assert len(expected_cases) >= 5
+
+
+@pytest.mark.parametrize("idx", range(5))
+def test_matches_js_core_fields(expected_cases, idx):
+    """前 5 个用例：农历、时辰、落宫、吉凶与原文断语须与 JS 一致。"""
+    case = expected_cases[idx]
+    got = _cast_from_case(case)
+
+    assert got.lunar_month == case["lunar_month"], case["id"]
+    assert got.lunar_day == case["lunar_day"], case["id"]
+    assert got.lunar_month_cn == case["lunar_month_cn"], case["id"]
+    assert got.lunar_day_cn == case["lunar_day_cn"], case["id"]
+    assert got.is_leap == case["is_leap"], case["id"]
+    assert got.shichen == case["shichen"], case["id"]
+    assert got.shichen_zhi == case["shichen_zhi"], case["id"]
+    assert got.palace == case["palace"], case["id"]
+    assert got.nature == case["nature"], case["id"]
+    assert got.short == case["short"], case["id"]
+    assert got.poem == case["poem"], case["id"]
+    assert got.tip == case["tip"], case["id"]
+    assert got.overall == case["overall"], case["id"]
+    assert got.path == case["path"], case["id"]
+    assert got.score == case["score"], case["id"]
+
+
+def test_all_generated_cases(expected_cases):
+    """对 gen_expected.js 写出的全部用例做完整对照。"""
+    for case in expected_cases:
+        got = _cast_from_case(case)
+        for key in (
+            "lunar_year",
+            "lunar_month",
+            "lunar_day",
+            "lunar_month_cn",
+            "lunar_day_cn",
+            "is_leap",
+            "shichen",
+            "shichen_zhi",
+            "shichen_range",
+            "palace",
+            "nature",
+            "short",
+            "poem",
+            "tip",
+            "overall",
+            "path",
+            "score",
+        ):
+            assert getattr(got, key) == case[key], f"{case['id']}.{key}"
+
+
+def test_default_uses_beijing_now():
+    """未传时间时应能起课（使用当前北京时间），返回落宫为六宫之一。"""
+    result = cast_xiaoliuren("临时一问")
+    assert result.palace in {"大安", "留连", "速喜", "赤口", "小吉", "空亡"}
+    assert result.shichen.endswith("时")
+    assert "所问之事" in result.format_chinese()
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-v"]))

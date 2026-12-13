@@ -22,6 +22,15 @@ node_modules/
 .env.*
 !.env.example
 
+# Python / uAgents local runtime
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+agent/private_keys.json
+agent/.agent_keys/
+
 # Local overrides
 *.local.html
 .cache/
