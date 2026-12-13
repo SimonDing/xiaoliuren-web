@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| Agent name | `Xiao Liu Ren Divination Agent` |
+| Agent name | `小六壬起课 Xiao Liu Ren`（handle `@xiaoliuren`） |
 | Agent address | `agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps` |
 | Agentverse | [Agent 主页](https://agentverse.ai/agents/details/agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps/profile)（hosted） |
 
