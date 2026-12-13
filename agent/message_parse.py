@@ -33,19 +33,26 @@ def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
     when: Optional[datetime] = None
     matter = raw
 
+    # 取全文中起始位置最早的命中；并列时取更长匹配，避免后出现的时间覆盖先前时间。
+    best = None
     for pat in _DT_PATTERNS:
         m = pat.search(raw)
         if not m:
             continue
-        y = int(m.group("y"))
-        mo = int(m.group("m"))
-        d = int(m.group("d"))
-        h = int(m.group("h"))
-        mi = int(m.group("mi"))
-        s = int(m.group("s") or 0)
+        if best is None or m.start() < best.start() or (
+            m.start() == best.start() and m.end() > best.end()
+        ):
+            best = m
+
+    if best is not None:
+        y = int(best.group("y"))
+        mo = int(best.group("m"))
+        d = int(best.group("d"))
+        h = int(best.group("h"))
+        mi = int(best.group("mi"))
+        s = int(best.group("s") or 0)
         when = datetime(y, mo, d, h, mi, s, tzinfo=BEIJING_TZ)
-        matter = (raw[: m.start()] + raw[m.end() :]).strip()
-        break
+        matter = (raw[: best.start()] + raw[best.end() :]).strip()
 
     matter = re.sub(
         r"^(请问|帮我|麻烦|想问|起课|测一下|算一下)[:：\s]*",

@@ -178,5 +178,22 @@ def test_parse_mixed_datetime_formats():
     )
 
 
+def test_parse_prefers_earliest_datetime_in_text():
+    """多段时间并存时，取文中最早出现的那段，而非模式列表中先命中的。"""
+    matter, when = parse_matter_and_time(
+        "2024-01-15 10:30 改约 2024-06-01 8时00分 求财运"
+    )
+    assert when is not None
+    assert (when.year, when.month, when.day, when.hour, when.minute) == (
+        2024,
+        1,
+        15,
+        10,
+        30,
+    )
+    assert "求财运" in matter
+    assert "2024-01-15" not in matter
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
