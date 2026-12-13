@@ -153,5 +153,30 @@ def test_parse_chinese_seconds_suffix():
     assert (when.hour, when.minute, when.second) == (0, 15, 30)
 
 
+def test_parse_mixed_datetime_formats():
+    """中文日期+冒号时间、数字日期+中文时间均应解析。"""
+    matter, when = parse_matter_and_time("求财运 2024年6月1日 10:30")
+    assert matter == "求财运"
+    assert when is not None
+    assert (when.year, when.month, when.day, when.hour, when.minute) == (
+        2024,
+        6,
+        1,
+        10,
+        30,
+    )
+
+    matter2, when2 = parse_matter_and_time("问失物 2024-01-15 10时30分")
+    assert matter2 == "问失物"
+    assert when2 is not None
+    assert (when2.year, when2.month, when2.day, when2.hour, when2.minute) == (
+        2024,
+        1,
+        15,
+        10,
+        30,
+    )
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
