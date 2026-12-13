@@ -63,7 +63,7 @@ async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
         user_text,
         agent_name=AGENT_NAME,
         agent_address=AGENT_ADDRESS,
-        extra_names=(ctx.agent.name,),
+        extra_names=(ctx.agent.name, "xiaoliuren", "小六壬起课 Xiao Liu Ren"),
         extra_addresses=(ctx.agent.address,),
     )
 
