@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from message_parse import parse_matter_and_time
 from xiaoliuren_core import cast_xiaoliuren
 
 AGENT_DIR = Path(__file__).resolve().parent
@@ -111,6 +112,29 @@ def test_default_uses_beijing_now():
     assert result.palace in {"大安", "留连", "速喜", "赤口", "小吉", "空亡"}
     assert result.shichen.endswith("时")
     assert "所问之事" in result.format_chinese()
+
+
+def test_parse_chinese_datetime_does_not_leak_fen_suffix():
+    """「…日 0时15分」中的「分」须被吃掉，不得拼进所问之事。"""
+    matter, when = parse_matter_and_time("问失物 2024年6月1日 0时15分")
+    assert matter == "问失物"
+    assert when is not None
+    assert (when.year, when.month, when.day, when.hour, when.minute) == (
+        2024,
+        6,
+        1,
+        0,
+        15,
+    )
+
+    matter_only_dt, when2 = parse_matter_and_time("2024年6月1日 0时15分")
+    assert matter_only_dt == "未具名之事"
+    assert when2 is not None
+
+    matter_iso, when3 = parse_matter_and_time("求财运 2024-01-15 10:30")
+    assert matter_iso == "求财运"
+    assert when3 is not None
+    assert (when3.hour, when3.minute) == (10, 30)
 
 
 if __name__ == "__main__":
