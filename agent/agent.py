@@ -20,9 +20,9 @@ from uagents_core.contrib.protocols.chat import (
 from message_parse import parse_matter_and_time
 from xiaoliuren_core import cast_xiaoliuren
 
-# 占位：部署到 Agentverse 后替换为真实名称与地址
-AGENT_NAME = "XiaoliurenAgent"  # TODO: 填写正式 Agent 名称
-AGENT_ADDRESS = "agent1q..."  # TODO: 填写正式 Agent 地址
+# 已部署到 Agentverse（hosted）
+AGENT_NAME = "Xiao Liu Ren Divination Agent"
+AGENT_ADDRESS = "agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps"
 
 agent = Agent(name=AGENT_NAME, port=8000, mailbox=True)
 chat_proto = Protocol(spec=chat_protocol_spec)

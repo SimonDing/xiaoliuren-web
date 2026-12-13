@@ -7,8 +7,9 @@
 
 | 项 | 值 |
 | --- | --- |
-| Agent name | `XiaoliurenAgent`（占位，部署后替换） |
-| Agent address | `agent1q...`（占位，启动日志中查看真实地址） |
+| Agent name | `Xiao Liu Ren Divination Agent` |
+| Agent address | `agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps` |
+| Agentverse | [Agent 主页](https://agentverse.ai/agents/details/agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps/profile)（hosted） |
 
 ## 目录
 
@@ -69,3 +70,8 @@ Agent 收到消息后会先回 `ChatAcknowledgement`，再回中文起课结果�
 
 - 本目录为独立 Agent 实现，**不修改**仓库内既有网页文件（`index.html`、`js/*`、`css` 等）。
 - 默认时区：`Asia/Shanghai`（北京时间）。
+
+
+## Agentverse 托管部署说明
+
+托管运行时会自动提供 `agent` 对象，部署时去掉 `Agent(...)` 实例化与 `agent.run()`。核心模块不使用 `from __future__ import annotations`，否则托管环境中 `@dataclass` 会报 `AttributeError: 'NoneType' object has no attribute '__dict__'`。

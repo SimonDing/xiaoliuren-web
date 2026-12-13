@@ -4,7 +4,6 @@
 忠实移植自 js/lunar.js 与 js/xiaoliuren.js 的「按时间起小六壬课」算法与中文断语。
 """
 
-from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime

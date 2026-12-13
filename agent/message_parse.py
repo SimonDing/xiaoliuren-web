@@ -1,6 +1,5 @@
 """从用户自然语言中解析所问之事与起课时间。"""
 
-from __future__ import annotations
 
 import re
 from datetime import datetime
