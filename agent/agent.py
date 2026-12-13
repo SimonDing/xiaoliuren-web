@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 from uuid import uuid4
 
 from uagents import Agent, Context, Protocol
@@ -57,6 +58,9 @@ async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
     for item in msg.content:
         if isinstance(item, TextContent):
             user_text += item.text
+
+    # 去掉 ASI:One 里 @agent 地址或 @名称 的提及
+    user_text = re.sub(r"@agent1[0-9a-z]+", "", user_text).strip()
 
     try:
         matter, when = parse_matter_and_time(user_text)
