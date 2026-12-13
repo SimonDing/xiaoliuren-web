@@ -18,8 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from message_parse import parse_matter_and_time
+from message_parse import parse_matter_and_time, strip_agent_mentions
 from xiaoliuren_core import cast_xiaoliuren
+
+_TEST_AGENT_NAME = "Xiao Liu Ren Divination Agent"
+_TEST_AGENT_ADDR = "agent1q0fwqghctymz2qduc7wmu8gseg24jrww74ztavxpcrwt8drdela2zk05kps"
 
 AGENT_DIR = Path(__file__).resolve().parent
 EXPECTED_PATH = AGENT_DIR / "expected.json"
@@ -217,6 +220,36 @@ def test_parse_all_invalid_datetimes_raises():
     """仅有非法时间时不得静默改用当前时间，应抛错。"""
     with pytest.raises(ValueError, match="无法解析为有效日期时间"):
         parse_matter_and_time("求财运 2024-13-01 10:30")
+
+
+def test_strip_agent_mentions_keeps_following_date():
+    """@agent 地址不得吞掉紧邻的日期；显示名提及也须去掉。"""
+    glued = f"@{_TEST_AGENT_ADDR}2024-01-15 10:30 求财运"
+    cleaned = strip_agent_mentions(
+        glued,
+        agent_name=_TEST_AGENT_NAME,
+        agent_address=_TEST_AGENT_ADDR,
+    )
+    assert cleaned.startswith("2024-01-15")
+    matter, when = parse_matter_and_time(cleaned)
+    assert matter == "求财运"
+    assert when is not None
+    assert (when.year, when.month, when.day, when.hour, when.minute) == (
+        2024,
+        1,
+        15,
+        10,
+        30,
+    )
+
+    named = f"@{_TEST_AGENT_NAME} 今日诸事"
+    cleaned_name = strip_agent_mentions(
+        named,
+        agent_name=_TEST_AGENT_NAME,
+        agent_address=_TEST_AGENT_ADDR,
+    )
+    assert cleaned_name == "今日诸事"
+    assert _TEST_AGENT_NAME not in cleaned_name
 
 
 if __name__ == "__main__":

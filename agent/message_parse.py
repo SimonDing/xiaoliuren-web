@@ -8,6 +8,26 @@ from zoneinfo import ZoneInfo
 
 BEIJING_TZ = ZoneInfo("Asia/Shanghai")
 
+# Fetch agent 地址形如 agent1q…，通常总长约 65；用长度上界 + 非字母数字边界，避免吞掉后续日期。
+_AGENT_ADDR_MENTION = re.compile(r"@agent1[0-9a-z]{20,80}(?![0-9a-z])", re.IGNORECASE)
+
+
+def strip_agent_mentions(
+    text: str,
+    *,
+    agent_name: str = "",
+    agent_address: str = "",
+) -> str:
+    """去掉 ASI:One 等客户端附带的 @agent 地址 / @显示名，避免污染所问之事。"""
+    raw = text or ""
+    if agent_address:
+        raw = re.sub(re.escape("@" + agent_address), "", raw, flags=re.IGNORECASE)
+    raw = _AGENT_ADDR_MENTION.sub("", raw)
+    if agent_name:
+        raw = re.sub(re.escape("@" + agent_name), "", raw, flags=re.IGNORECASE)
+    return raw.strip()
+
+
 # 日期与时间各自用中文/数字两套写法，再组合成四种组合。
 # 避免把「分」挂在冒号时间后（会吞「分析…」），也避免把「秒」当成分隔符。
 _DATE_CN = r"(?P<y>\d{4})年(?P<m>\d{1,2})月(?P<d>\d{1,2})日"

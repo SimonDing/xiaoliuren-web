@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import re
 from uuid import uuid4
 
 from uagents import Agent, Context, Protocol
@@ -18,7 +17,7 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-from message_parse import parse_matter_and_time
+from message_parse import parse_matter_and_time, strip_agent_mentions
 from xiaoliuren_core import cast_xiaoliuren
 
 # 已部署到 Agentverse（hosted）
@@ -59,8 +58,12 @@ async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
         if isinstance(item, TextContent):
             user_text += item.text
 
-    # 去掉 ASI:One 里 @agent 地址或 @名称 的提及
-    user_text = re.sub(r"@agent1[0-9a-z]+", "", user_text).strip()
+    # 去掉 ASI:One 里 @agent 地址或 @显示名，避免吞掉紧邻的日期/问题
+    user_text = strip_agent_mentions(
+        user_text,
+        agent_name=AGENT_NAME,
+        agent_address=AGENT_ADDRESS,
+    )
 
     try:
         matter, when = parse_matter_and_time(user_text)
