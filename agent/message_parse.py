@@ -40,6 +40,7 @@ def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
     """
     从用户文本解析所问之事与起课时间。
     未给出时间则返回 None，由核心使用当前北京时间。
+    若文中出现了时间形态但均无法构成合法 datetime，则抛出 ValueError。
     """
     raw = (text or "").strip()
     when: Optional[datetime] = None
@@ -54,6 +55,7 @@ def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
     # 去掉选用时间之前（含）已尝试的时间片段，避免非法时间残留在事项里。
     parts: list[str] = []
     cursor = 0
+    found_valid = False
     for m in candidates:
         if m.start() < cursor:
             continue
@@ -68,7 +70,17 @@ def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
         when = candidate
         parts.append(raw[cursor:])
         matter = "".join(parts).strip()
+        found_valid = True
         break
+
+    if candidates and not found_valid:
+        # 有时间形态但全部非法：从事项中剔除这些片段后报错，避免静默改用当前时间。
+        parts.append(raw[cursor:])
+        matter = "".join(parts).strip() or "未具名之事"
+        raise ValueError(
+            f"检测到时间但无法解析为有效日期时间（事项：「{matter}」），"
+            "请检查月/日/时/分是否合法"
+        )
 
     matter = re.sub(
         r"^(请问|帮我|麻烦|想问|起课|测一下|算一下)[:：\s]*",

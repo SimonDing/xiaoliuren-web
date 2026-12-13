@@ -213,5 +213,11 @@ def test_parse_skips_invalid_earliest_datetime():
     assert "求财运" in matter
 
 
+def test_parse_all_invalid_datetimes_raises():
+    """仅有非法时间时不得静默改用当前时间，应抛错。"""
+    with pytest.raises(ValueError, match="无法解析为有效日期时间"):
+        parse_matter_and_time("求财运 2024-13-01 10:30")
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
