@@ -24,6 +24,18 @@ _DT_PATTERNS = [
 ]
 
 
+def _match_to_datetime(m: re.Match[str]) -> datetime:
+    return datetime(
+        int(m.group("y")),
+        int(m.group("m")),
+        int(m.group("d")),
+        int(m.group("h")),
+        int(m.group("mi")),
+        int(m.group("s") or 0),
+        tzinfo=BEIJING_TZ,
+    )
+
+
 def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
     """
     从用户文本解析所问之事与起课时间。
@@ -33,26 +45,30 @@ def parse_matter_and_time(text: str) -> Tuple[str, Optional[datetime]]:
     when: Optional[datetime] = None
     matter = raw
 
-    # 取全文中起始位置最早的命中；并列时取更长匹配，避免后出现的时间覆盖先前时间。
-    best = None
+    # 收集全部命中，按起始位置升序、长度降序；跳过无法构成合法 datetime 的命中。
+    candidates: list[re.Match[str]] = []
     for pat in _DT_PATTERNS:
-        m = pat.search(raw)
-        if not m:
-            continue
-        if best is None or m.start() < best.start() or (
-            m.start() == best.start() and m.end() > best.end()
-        ):
-            best = m
+        candidates.extend(pat.finditer(raw))
+    candidates.sort(key=lambda m: (m.start(), -(m.end() - m.start())))
 
-    if best is not None:
-        y = int(best.group("y"))
-        mo = int(best.group("m"))
-        d = int(best.group("d"))
-        h = int(best.group("h"))
-        mi = int(best.group("mi"))
-        s = int(best.group("s") or 0)
-        when = datetime(y, mo, d, h, mi, s, tzinfo=BEIJING_TZ)
-        matter = (raw[: best.start()] + raw[best.end() :]).strip()
+    # 去掉选用时间之前（含）已尝试的时间片段，避免非法时间残留在事项里。
+    parts: list[str] = []
+    cursor = 0
+    for m in candidates:
+        if m.start() < cursor:
+            continue
+        try:
+            candidate = _match_to_datetime(m)
+        except ValueError:
+            parts.append(raw[cursor : m.start()])
+            cursor = m.end()
+            continue
+        parts.append(raw[cursor : m.start()])
+        cursor = m.end()
+        when = candidate
+        parts.append(raw[cursor:])
+        matter = "".join(parts).strip()
+        break
 
     matter = re.sub(
         r"^(请问|帮我|麻烦|想问|起课|测一下|算一下)[:：\s]*",

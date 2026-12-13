@@ -195,5 +195,23 @@ def test_parse_prefers_earliest_datetime_in_text():
     assert "2024-01-15" not in matter
 
 
+def test_parse_skips_invalid_earliest_datetime():
+    """更早的非法时间（如 13 月）应跳过，改用后续合法时间，且非法片段不留在事项里。"""
+    matter, when = parse_matter_and_time(
+        "笔误 2024-13-01 10:30 改用 2024-06-01 8时00分 求财运"
+    )
+    assert when is not None
+    assert (when.year, when.month, when.day, when.hour, when.minute) == (
+        2024,
+        6,
+        1,
+        8,
+        0,
+    )
+    assert "2024-13-01" not in matter
+    assert "2024-06-01" not in matter
+    assert "求财运" in matter
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
